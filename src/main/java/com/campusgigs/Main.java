@@ -154,8 +154,9 @@ public final class Main {
         TransactionService transactionService = new TransactionServiceImpl(walletDao, transactionDao);
         GigDao gigDao = new GigDaoHibernate(db);
         DisputeDao disputeDao = new DisputeDaoHibernate(db);
+        ApplicationDao applicationDao = new ApplicationDaoHibernate(db);
         NotificationServiceImpl notificationService = new NotificationServiceImpl(new NotificationDaoHibernate(db),
-                userDao, gigDao);
+                userDao, gigDao, applicationDao);
         notificationService.subscribeTo(EventBus.getInstance());
         EscrowService escrowService = new EscrowServiceImpl(walletDao, transactionDao, transactions);
         GigStateMachine gigStateMachine = new GigStateMachine();
@@ -166,7 +167,6 @@ public final class Main {
         EarningsService earningsService = new EarningsServiceImpl(userDao, walletDao, transactionDao, gigDao);
         GigService gigService = new GigServiceImpl(gigDao, categoryDao, skillDao, userDao, gigStateMachine,
                 transactions, Clock.systemDefaultZone());
-        ApplicationDao applicationDao = new ApplicationDaoHibernate(db);
         ApplicationService applicationService = new ApplicationServiceImpl(applicationDao, gigDao, userDao,
                 settingsService, lifecycleService, transactions, EventBus.getInstance());
         FreelancerProfileDao profileDao = new FreelancerProfileDaoHibernate(db);
