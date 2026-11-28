@@ -3,6 +3,7 @@ package com.campusgigs.presentation.admin;
 import com.campusgigs.dto.UserDto;
 import com.campusgigs.model.AccountStatus;
 import com.campusgigs.presentation.common.Dialogs;
+import com.campusgigs.presentation.common.StatusFormat;
 import com.campusgigs.presentation.common.TablePanel;
 import com.campusgigs.service.AdminService;
 import com.campusgigs.util.SessionManager;
@@ -16,7 +17,9 @@ public class UsersPanel extends TablePanel<UserDto> {
 
     public UsersPanel(AdminService adminService) {
         super("Users", List.of("Name", "Email", "Role", "Status"),
-                user -> new Object[] {user.fullName(), user.email(), user.role(), user.accountStatus()});
+                user -> new Object[] {user.fullName(), user.email(), StatusFormat.role(user.role()),
+                        StatusFormat.accountStatus(user.accountStatus())});
+        setColumnWidths(240, 280, 110, 110);
         this.adminService = adminService;
         addAction("Activate", true, () -> changeStatus(AccountStatus.ACTIVE));
         addAction("Suspend", true, () -> changeStatus(AccountStatus.SUSPENDED));

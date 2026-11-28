@@ -40,7 +40,7 @@ class DisputesPanelTest {
 
     @Test
     void showsAnOpenDisputeRaisedByTheClient() {
-        assertArrayEquals(new Object[] {"#5", "Logo design", "1,500", "Client", DisputeStatus.OPEN, "-", "Late"},
+        assertArrayEquals(new Object[] {"#5", "Logo design", "1,500", "Client", "Open", "-", "Late"},
                 DisputesPanel.toCells(open(1, "Late")));
     }
 
@@ -52,7 +52,7 @@ class DisputesPanelTest {
         Object[] cells = DisputesPanel.toCells(resolved);
 
         assertEquals("Freelancer", cells[3]);
-        assertEquals(DisputeDecision.RELEASE, cells[5]);
+        assertEquals("Paid to freelancer", cells[5]);
     }
 
     @Test

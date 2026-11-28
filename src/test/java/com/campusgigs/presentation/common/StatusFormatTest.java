@@ -5,8 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.campusgigs.dto.GigDto;
+import com.campusgigs.model.AccountStatus;
 import com.campusgigs.model.ApplicationStatus;
+import com.campusgigs.model.DisputeDecision;
+import com.campusgigs.model.DisputeStatus;
 import com.campusgigs.model.GigStatus;
+import com.campusgigs.model.Role;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
@@ -18,6 +22,24 @@ class StatusFormatTest {
     private static GigDto gig(GigStatus status, LocalDate deadline) {
         return new GigDto(1, 2, 3, status == GigStatus.OPEN ? null : 4L, "Logo", "Description", 100, deadline,
                 status, LocalDateTime.now());
+    }
+
+    @Test
+    void rolesAndAccountStatusesReadAsWords() {
+        assertEquals("Admin", StatusFormat.role(Role.ADMIN));
+        assertEquals("Client", StatusFormat.role(Role.CLIENT));
+        assertEquals("Freelancer", StatusFormat.role(Role.FREELANCER));
+        assertEquals("Active", StatusFormat.accountStatus(AccountStatus.ACTIVE));
+        assertEquals("Suspended", StatusFormat.accountStatus(AccountStatus.SUSPENDED));
+        assertEquals("Deactivated", StatusFormat.accountStatus(AccountStatus.DEACTIVATED));
+    }
+
+    @Test
+    void disputesReadAsWords() {
+        assertEquals("Open", StatusFormat.disputeStatus(DisputeStatus.OPEN));
+        assertEquals("Resolved", StatusFormat.disputeStatus(DisputeStatus.RESOLVED));
+        assertEquals("Paid to freelancer", StatusFormat.disputeDecision(DisputeDecision.RELEASE));
+        assertEquals("Refunded to client", StatusFormat.disputeDecision(DisputeDecision.REFUND));
     }
 
     @Test

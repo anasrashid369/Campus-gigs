@@ -71,7 +71,7 @@ public class ProfilePanel extends BasePanel {
 
     private void display(UserDto user) {
         emailValue.setText(user.email());
-        roleValue.setText(user.role().name());
+        roleValue.setText(StatusFormat.role(user.role()));
         nameField.setText(user.fullName());
     }
 }

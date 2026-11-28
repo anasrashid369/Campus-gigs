@@ -4,6 +4,7 @@ import com.campusgigs.dto.DisputeDto;
 import com.campusgigs.model.DisputeDecision;
 import com.campusgigs.model.DisputeStatus;
 import com.campusgigs.presentation.common.Dialogs;
+import com.campusgigs.presentation.common.StatusFormat;
 import com.campusgigs.presentation.common.TablePanel;
 import com.campusgigs.presentation.common.TextFormat;
 import com.campusgigs.presentation.common.TokenFormat;
@@ -31,6 +32,7 @@ public class DisputesPanel extends TablePanel<DisputeDto> {
     public DisputesPanel(DisputeService disputeService) {
         super("Disputes", List.of("Dispute", "Gig", "Budget", "Raised by", "Status", "Decision", "Reason"),
                 DisputesPanel::toCells);
+        setColumnWidths(90, 220, 80, 100, 80, 140, 260);
         this.disputeService = disputeService;
         addAction("Open disputes", false, () -> show(DisputeStatus.OPEN));
         addAction("Resolved disputes", false, () -> show(DisputeStatus.RESOLVED));
@@ -49,8 +51,8 @@ public class DisputesPanel extends TablePanel<DisputeDto> {
                 dispute.gigTitle(),
                 TokenFormat.tokens(dispute.budget()),
                 dispute.raisedBy() == dispute.clientId() ? "Client" : "Freelancer",
-                dispute.status(),
-                dispute.decision() == null ? NO_VALUE : dispute.decision(),
+                StatusFormat.disputeStatus(dispute.status()),
+                dispute.decision() == null ? NO_VALUE : StatusFormat.disputeDecision(dispute.decision()),
                 shorten(dispute.reason())
         };
     }
