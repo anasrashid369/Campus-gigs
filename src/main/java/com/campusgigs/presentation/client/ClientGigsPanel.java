@@ -50,6 +50,7 @@ public class ClientGigsPanel extends TablePanel<GigDto> {
                            ApplicationService applicationService, GigLifecycleService lifecycleService,
                            ReviewService reviewService) {
         super("My Gigs", List.of("Title", "Budget", "Deadline", "Status", "Freelancer"), ClientGigsPanel::toCells);
+        setColumnWidths(360, 100, 110, 110, 140);
         this.gigService = gigService;
         this.profileService = profileService;
         this.applicationService = applicationService;

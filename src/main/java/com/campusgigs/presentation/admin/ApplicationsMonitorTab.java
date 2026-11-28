@@ -33,6 +33,7 @@ class ApplicationsMonitorTab extends BasePanel {
         statusBox.setOnAction(event -> load());
         table = new MonitorTable<>("Applications", List.of("Gig", "Freelancer", "Application", "Gig status", "Sent"),
                 ApplicationsMonitorTab::toCells, this::load);
+        table.setWidths(300, 160, 110, 110, 140);
 
         HBox filter = new HBox(UiConstants.SPACING_MEDIUM, new Label("Status:"), statusBox);
         filter.setAlignment(Pos.CENTER_LEFT);

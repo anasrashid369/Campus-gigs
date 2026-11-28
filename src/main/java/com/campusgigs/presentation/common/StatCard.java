@@ -16,6 +16,7 @@ public class StatCard extends VBox {
         getStyleClass().add("stat-card");
         Label title = new Label(caption);
         title.getStyleClass().add("stat-caption");
+        title.setWrapText(true);
         value.getStyleClass().add("stat-value");
         getChildren().addAll(title, value);
         setMaxWidth(Double.MAX_VALUE);

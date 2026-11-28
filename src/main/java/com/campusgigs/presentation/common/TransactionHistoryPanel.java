@@ -14,6 +14,7 @@ public class TransactionHistoryPanel extends TablePanel<TransactionDto> {
 
     public TransactionHistoryPanel() {
         super("Transaction history", COLUMNS, TransactionHistoryPanel::toCells);
+        setColumnWidths(140, 120, 100, 70, 300);
     }
 
     /** Replaces the rows shown. */

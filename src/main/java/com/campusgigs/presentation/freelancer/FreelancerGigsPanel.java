@@ -31,6 +31,7 @@ public class FreelancerGigsPanel extends TablePanel<GigDto> {
 
     public FreelancerGigsPanel(GigService gigService, GigLifecycleService lifecycleService) {
         super("My Gigs", List.of("Title", "Budget", "Deadline", "Status", ""), gig -> toCells(gig, LocalDate.now()));
+        setColumnWidths(360, 100, 110, 110, 120);
         this.gigService = gigService;
         this.lifecycleService = lifecycleService;
         submitButton = addAction("Submit work", true, this::submitWork);

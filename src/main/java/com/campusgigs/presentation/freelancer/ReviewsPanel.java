@@ -21,6 +21,7 @@ public class ReviewsPanel extends TablePanel<ReviewDto> {
 
     public ReviewsPanel(ReviewService reviewService) {
         super(TITLE, List.of("Gig", "Client", "Rating", "Comment"), ReviewsPanel::toCells);
+        setColumnWidths(260, 160, 110, 360);
         this.reviewService = reviewService;
         addAction("Read comment", true, this::readComment);
         addAction("Refresh", false, this::load);

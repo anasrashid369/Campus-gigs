@@ -45,6 +45,7 @@ class LedgerMonitorTab extends BasePanel {
         toPicker.setPrefWidth(140);
         table = new MonitorTable<>("Ledger (latest 500 entries)",
                 List.of("Date", "User", "Type", "Amount", "Gig", "Reference"), LedgerMonitorTab::toCells, this::load);
+        table.setWidths(140, 180, 120, 100, 70, 240);
 
         Button show = new Button("Show");
         show.getStyleClass().add("primary");
