@@ -18,6 +18,7 @@ import com.campusgigs.dao.hibernate.GigDaoHibernate;
 import com.campusgigs.dao.hibernate.HibernateSessionFactory;
 import com.campusgigs.dao.hibernate.HibernateTransactionManager;
 import com.campusgigs.dao.hibernate.NotificationDaoHibernate;
+import com.campusgigs.dao.hibernate.ReportDaoHibernate;
 import com.campusgigs.dao.hibernate.ReviewDaoHibernate;
 import com.campusgigs.dao.hibernate.SettingsDaoHibernate;
 import com.campusgigs.dao.hibernate.SkillDaoHibernate;
@@ -40,6 +41,7 @@ import com.campusgigs.presentation.admin.CategoriesPanel;
 import com.campusgigs.presentation.admin.AdminSummaryPanel;
 import com.campusgigs.presentation.admin.DisputesPanel;
 import com.campusgigs.presentation.admin.MonitoringPanel;
+import com.campusgigs.presentation.admin.ReportsPanel;
 import com.campusgigs.presentation.admin.SettingsPanel;
 import com.campusgigs.presentation.admin.SkillsPanel;
 import com.campusgigs.presentation.admin.UsersPanel;
@@ -70,6 +72,7 @@ import com.campusgigs.service.GigService;
 import com.campusgigs.service.MonitoringService;
 import com.campusgigs.service.NotificationService;
 import com.campusgigs.service.ProfileService;
+import com.campusgigs.service.ReportService;
 import com.campusgigs.service.ReviewService;
 import com.campusgigs.service.SettingsService;
 import com.campusgigs.service.TransactionService;
@@ -87,6 +90,7 @@ import com.campusgigs.service.impl.GigServiceImpl;
 import com.campusgigs.service.impl.MonitoringServiceImpl;
 import com.campusgigs.service.impl.NotificationServiceImpl;
 import com.campusgigs.service.impl.ProfileServiceImpl;
+import com.campusgigs.service.impl.ReportServiceImpl;
 import com.campusgigs.service.impl.ReviewServiceImpl;
 import com.campusgigs.service.impl.SettingsServiceImpl;
 import com.campusgigs.service.impl.TransactionServiceImpl;
@@ -180,6 +184,7 @@ public final class Main {
         ProfileService profileService = new ProfileServiceImpl(userDao, profileDao, skillDao, transactions);
         ReviewService reviewService = new ReviewServiceImpl(new ReviewDaoHibernate(db), gigDao, userDao, transactions,
                 EventBus.getInstance());
+        ReportService reportService = new ReportServiceImpl(new ReportDaoHibernate(db), disputeDao, gigDao, userDao);
 
         MainFrame frame = new MainFrame();
         frame.addCard(MainFrame.LOGIN_CARD, new LoginPanel(authService, frame));
@@ -187,7 +192,7 @@ public final class Main {
         registerScreens(frame, new Services(userService, adminService, profileService, settingsService,
                 walletService, transactionService, earningsService, disputeService, lifecycleService,
                 gigService, applicationService, gigSearchService, monitoringService, notificationService,
-                reviewService));
+                reviewService, reportService));
         frame.showCard(MainFrame.LOGIN_CARD);
         frame.show(stage);
     }
@@ -199,7 +204,7 @@ public final class Main {
                             GigLifecycleService lifecycle, GigService gigs,
                             ApplicationService applications, GigSearchService search,
                             MonitoringService monitoring, NotificationService notifications,
-                            ReviewService reviews) {
+                            ReviewService reviews, ReportService reports) {
     }
 
     /** One ranking per sort option; add a class here to offer a new ordering. */
@@ -241,6 +246,7 @@ public final class Main {
         frame.addNavigationItem(Role.ADMIN, "Skills", () -> new SkillsPanel(services.admin()));
         frame.addNavigationItem(Role.ADMIN, "Disputes", () -> new DisputesPanel(services.disputes()));
         frame.addNavigationItem(Role.ADMIN, "Monitoring", () -> new MonitoringPanel(services.monitoring()));
+        frame.addNavigationItem(Role.ADMIN, "Reports", () -> new ReportsPanel(services.reports()));
         frame.addNavigationItem(Role.ADMIN, "Settings", () -> new SettingsPanel(services.settings()));
 
         frame.addHomeWidget(Role.CLIENT, () -> new ClientSummaryPanel(services.gigs()));
