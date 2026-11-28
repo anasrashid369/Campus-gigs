@@ -20,6 +20,7 @@ public class MyApplicationsPanel extends TablePanel<ApplicationDto> {
 
     public MyApplicationsPanel(ApplicationService applicationService) {
         super("My Applications", List.of("Gig", "Application", "Gig status", "Sent"), MyApplicationsPanel::toCells);
+        setColumnWidths(360, 120, 120, 150);
         this.applicationService = applicationService;
         withdrawButton = addAction("Withdraw", true, this::withdraw);
         withdrawButton.getStyleClass().add("danger");

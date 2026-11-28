@@ -73,12 +73,12 @@ public class BrowseGigsPanel extends BasePanel {
 
     private FlowPane createFilterBar() {
         keywordField.setPromptText("Search by title or description");
-        keywordField.setPrefColumnCount(18);
+        keywordField.setPrefColumnCount(14);
         keywordField.setOnAction(event -> search());
         minField.setPromptText("Min");
-        minField.setPrefColumnCount(5);
+        minField.setPrefColumnCount(4);
         maxField.setPromptText("Max");
-        maxField.setPrefColumnCount(5);
+        maxField.setPrefColumnCount(4);
         Button searchButton = new Button("Search");
         searchButton.getStyleClass().add("primary");
         searchButton.setOnAction(event -> search());
@@ -179,6 +179,7 @@ public class BrowseGigsPanel extends BasePanel {
 
         Results(Runnable viewDetails, Runnable apply, Runnable refresh) {
             super("Open gigs", List.of("Title", "Budget", "Deadline"), BrowseGigsPanel::toCells);
+            setColumnWidths(480, 120, 120);
             addAction("View details", true, viewDetails);
             addAction("Apply", true, apply).getStyleClass().add("primary");
             addAction("Refresh", false, refresh);

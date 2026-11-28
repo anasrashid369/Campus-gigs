@@ -22,6 +22,9 @@ import javafx.scene.layout.FlowPane;
  */
 public abstract class TablePanel<T> extends BasePanel {
 
+    /** Columns this wide or narrower keep their width when the window is small. */
+    static final int SHORT_COLUMN_WIDTH = 150;
+
     private final TableView<T> table = new TableView<>();
     private final Label heading = new Label();
     private final FlowPane buttons = new FlowPane(UiConstants.SPACING_MEDIUM, UiConstants.SPACING_MEDIUM);
@@ -77,10 +80,18 @@ public abstract class TablePanel<T> extends BasePanel {
         heading.setText(title);
     }
 
-    /** Sets the preferred column widths in pixels, in column order; extra space is shared out. */
+    /**
+     * Sets the preferred column widths in pixels, in column order; extra space is shared out.
+     * Columns up to {@value #SHORT_COLUMN_WIDTH} pixels (dates, amounts, statuses) never get narrower,
+     * so in a small window the wide text columns shrink and show "..." instead.
+     */
     protected void setColumnWidths(int... widths) {
         for (int i = 0; i < widths.length && i < table.getColumns().size(); i++) {
-            table.getColumns().get(i).setPrefWidth(widths[i]);
+            TableColumn<T, ?> column = table.getColumns().get(i);
+            column.setPrefWidth(widths[i]);
+            if (widths[i] <= SHORT_COLUMN_WIDTH) {
+                column.setMinWidth(widths[i]);
+            }
         }
     }
 

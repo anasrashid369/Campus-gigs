@@ -12,6 +12,10 @@ final class MonitorTable<T> extends TablePanel<T> {
         addAction("Refresh", false, refresh);
     }
 
+    void setWidths(int... widths) {
+        setColumnWidths(widths);
+    }
+
     void show(List<T> rows) {
         setRows(rows);
     }
