@@ -72,6 +72,9 @@
     -fx-background: transparent;
     -fx-padding: 0;
     -fx-background-insets: 0;
+    /* Radio buttons and check boxes take their text colour from -fx-background; a transparent one
+       turns it white, so name the colour here. */
+    -fx-text-background-color: -cg-text;
 }
 
 /* ---------- Text ---------- */

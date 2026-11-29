@@ -35,6 +35,7 @@ class GigsMonitorTab extends BasePanel {
         statusBox.setOnAction(event -> load());
         table = new MonitorTable<>("Gigs", List.of("Title", "Budget", "Deadline", "Status", "Client", "Freelancer"),
                 GigsMonitorTab::toCells, this::load);
+        table.setWidths(300, 90, 100, 100, 110, 110);
 
         HBox filter = new HBox(UiConstants.SPACING_MEDIUM, new Label("Status:"), statusBox);
         filter.setAlignment(Pos.CENTER_LEFT);
