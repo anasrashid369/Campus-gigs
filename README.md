@@ -75,7 +75,17 @@ and add the Maven and MySQL `bin` folders to `PATH`.
    administrator account (`admin@campusgigs.local`). The admin password is shared
    in the group chat, not in the repository.
 
-5. To reset the database at any time:
+5. Optional: load the demo data (two clients, four freelancers and a gig in every status,
+   all with the password `Demo1234`). Run it once, on a fresh database:
+
+   ```bash
+   sudo mysql < db/03_demo_data.sql
+   ```
+
+   The script ends with a check query that must print nothing. The accounts and a 12-minute
+   walkthrough are in [docs/demo-script.md](docs/demo-script.md).
+
+6. To reset the database at any time (then load the demo data again if you want it):
 
    ```bash
    sudo mysql -e "DROP DATABASE IF EXISTS campus_gigs;"
@@ -90,6 +100,25 @@ mvn test                  # all unit tests; database tests skip if config.proper
 mvn -q compile exec:java  # starts the application (com.campusgigs.Main)
 ```
 
+## Using the application
+
+The [user guide](docs/user-guide.md) explains every screen for clients, freelancers and
+administrators, and how a gig moves from Open to Approved. The
+[demo script](docs/demo-script.md) is a walkthrough of all three roles with the demo data.
+
+Main features:
+
+- Accounts with three roles (client, freelancer, administrator); suspended or deactivated
+  accounts cannot log in.
+- Gigs with a category, skills, budget and deadline; search and four sort orders for
+  freelancers; one hired freelancer per gig.
+- Simulated tokens: top-up through `SimulatedPaymentGateway`, escrow on hire, payout minus a
+  platform fee on approval, refunds, withdrawals, and a ledger row for every movement.
+- Revisions, disputes decided by an administrator, and reviews of approved gigs.
+- Notifications for every step, with an unread count in the header.
+- Administrator screens for users, categories, skills, settings, monitoring and reports
+  with CSV export.
+
 ## Project structure
 
 ```
@@ -97,8 +126,11 @@ pom.xml
 config/config.example.properties   template for the local config.properties
 db/01_schema.sql                   all tables, keys and CHECK constraints
 db/02_seed.sql                     settings, admin account, categories, skills
+db/03_demo_data.sql                optional demo accounts, gigs, wallets and ledger
 db/changes/                        numbered change scripts, e.g. 003_add_dispute_notes.sql
-docs/                              proposal, implementation plan, team setup and task guides
+docs/                              proposal, implementation plan, team setup, status log
+docs/user-guide.md                 how to use every screen
+docs/demo-script.md                demo accounts and walkthrough
 src/main/java/com/campusgigs/
   Main.java                        application entry point
   presentation/                    JavaFX screens: auth, client, freelancer, admin, common
@@ -170,4 +202,4 @@ The full step-by-step workflow is in [docs/team_setup.md](docs/team_setup.md).
 | `Access denied for user ...` | The user or password in `config.properties` does not match MySQL. Re-run the `CREATE USER ... GRANT` command from setup step 2, then check both values. |
 | Negative balances are accepted, or `CHECK` rules seem to do nothing | MySQL is older than 8.0.16. Upgrade MySQL, then reset the database. |
 | `Unknown database 'campus_gigs'` | Run `db/01_schema.sql` first; it creates the database. |
-| Seed fails with `Table ... doesn't exist` | The schema was not loaded. Reset the database (setup step 5). |
+| Seed fails with `Table ... doesn't exist` | The schema was not loaded. Reset the database (setup step 6). |
