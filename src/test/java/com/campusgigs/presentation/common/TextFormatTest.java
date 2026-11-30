@@ -24,4 +24,12 @@ class TextFormatTest {
         assertEquals(60, cut.length());
         assertEquals('…', cut.charAt(59));
     }
+
+    @Test
+    void aPersonIsShownByNameThenByIdThenAsADash() {
+        assertEquals("Bilal Ahmed", TextFormat.person("Bilal Ahmed", 7L));
+        assertEquals("#7", TextFormat.person(null, 7L));
+        assertEquals("#7", TextFormat.person(" ", 7L));
+        assertEquals("-", TextFormat.person(null, null));
+    }
 }
