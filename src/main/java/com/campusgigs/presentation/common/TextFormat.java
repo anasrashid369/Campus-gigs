@@ -11,4 +11,15 @@ public final class TextFormat {
         String line = text.replaceAll("\\s+", " ").trim();
         return line.length() <= maxChars ? line : line.substring(0, maxChars - 1) + "…";
     }
+
+    /**
+     * A person in a table cell: the name when it is known, otherwise "#" and the user id, and
+     * "-" when there is nobody (for example no freelancer hired yet).
+     */
+    public static String person(String name, Long userId) {
+        if (userId == null) {
+            return "-";
+        }
+        return name == null || name.isBlank() ? "#" + userId : name;
+    }
 }

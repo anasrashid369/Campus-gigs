@@ -6,6 +6,7 @@ import com.campusgigs.model.GigStatus;
 import com.campusgigs.presentation.common.Dialogs;
 import com.campusgigs.presentation.common.StatusFormat;
 import com.campusgigs.presentation.common.TablePanel;
+import com.campusgigs.presentation.common.TextFormat;
 import com.campusgigs.presentation.common.TextPrompt;
 import com.campusgigs.presentation.common.TokenFormat;
 import com.campusgigs.service.ApplicationService;
@@ -28,8 +29,6 @@ import javafx.stage.Stage;
  * enforce the rules again when a button is used.
  */
 public class ClientGigsPanel extends TablePanel<GigDto> {
-
-    private static final String NO_VALUE = "-";
 
     private final GigService gigService;
     private final ProfileService profileService;
@@ -76,7 +75,7 @@ public class ClientGigsPanel extends TablePanel<GigDto> {
                 TokenFormat.tokens(gig.budget()),
                 gig.deadline(),
                 StatusFormat.gigStatus(gig.status()),
-                gig.assignedFreelancerId() == null ? NO_VALUE : "#" + gig.assignedFreelancerId()
+                TextFormat.person(gig.freelancerName(), gig.assignedFreelancerId())
         };
     }
 

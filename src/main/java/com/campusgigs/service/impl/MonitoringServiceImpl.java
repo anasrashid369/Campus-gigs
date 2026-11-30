@@ -20,7 +20,9 @@ import com.campusgigs.model.User;
 import com.campusgigs.service.MonitoringService;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /** Default {@link MonitoringService}. */
@@ -42,7 +44,12 @@ public class MonitoringServiceImpl implements MonitoringService {
     @Override
     public List<GigDto> listGigs(long adminId, GigStatus statusOrNull) {
         requireAdmin(adminId);
-        return gigDao.findAll(statusOrNull).stream().map(GigMapper::toDto).toList();
+        // One query for every name instead of one per gig: the admin sees all gigs at once.
+        Map<Long, String> names = new HashMap<>();
+        for (User user : userDao.findAll()) {
+            names.put(user.userId(), user.fullName());
+        }
+        return gigDao.findAll(statusOrNull).stream().map(gig -> GigMapper.toDto(gig, names)).toList();
     }
 
     @Override

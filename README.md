@@ -134,7 +134,6 @@ docs/demo-script.md                demo accounts and walkthrough
 src/main/java/com/campusgigs/
   Main.java                        application entry point
   presentation/                    JavaFX screens: auth, client, freelancer, admin, common
-src/main/resources/com/campusgigs/presentation/campus-gigs.css   colours, fonts and spacing of every screen
   service/                         service interfaces; implementations in service/impl
   dao/                             DAO interfaces and TransactionManager; Hibernate classes in dao/hibernate
   model/                           domain records and enums matching the schema
@@ -143,6 +142,7 @@ src/main/resources/com/campusgigs/presentation/campus-gigs.css   colours, fonts 
   payment/                         PaymentGateway and SimulatedPaymentGateway
   util/                            ConfigLoader, CsvExporter and other helpers
   exception/                       ValidationException, ResourceNotFoundException, ...
+src/main/resources/.../campus-gigs.css   colours, fonts and spacing of every screen
 src/test/java/com/campusgigs/      tests, mirroring the main packages
 ```
 

@@ -23,9 +23,11 @@ import com.campusgigs.service.GigService;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -120,7 +122,12 @@ public class GigServiceImpl implements GigService {
     @Override
     public List<GigDto> listClientGigs(long clientId) {
         requireActiveUser(clientId, Role.CLIENT, "list gigs");
-        return gigDao.findByClientId(clientId).stream().map(GigMapper::toDto).toList();
+        List<Gig> gigs = gigDao.findByClientId(clientId);
+        Map<Long, String> names = new HashMap<>();
+        for (long userId : GigMapper.peopleOf(gigs)) {
+            userDao.findById(userId).ifPresent(user -> names.put(userId, user.fullName()));
+        }
+        return gigs.stream().map(gig -> GigMapper.toDto(gig, names)).toList();
     }
 
     @Override

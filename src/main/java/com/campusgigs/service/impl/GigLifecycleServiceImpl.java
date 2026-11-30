@@ -181,9 +181,13 @@ public class GigLifecycleServiceImpl implements GigLifecycleService {
         return gig.assignedFreelancerId();
     }
 
-    /** Announces the event of a change that has been committed and returns the change's result. */
+    /**
+     * Announces the event once the change is committed and returns the change's result. When this
+     * service runs inside another service's transaction (ApplicationService.hire), the event waits
+     * for that outer commit.
+     */
     private <T> T publish(Outcome<T> outcome) {
-        eventBus.publish(outcome.event());
+        transactions.afterCommit(() -> eventBus.publish(outcome.event()));
         return outcome.result();
     }
 }

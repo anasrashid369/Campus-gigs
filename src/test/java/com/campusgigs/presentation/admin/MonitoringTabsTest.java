@@ -54,6 +54,15 @@ class MonitoringTabsTest {
     }
 
     @Test
+    void gigRowsShowNamesWhenTheServiceSendsThem() {
+        GigDto named = new GigDto(11, 1, 7, 4L, "Poster", "Description", 1200, LocalDate.of(2026, 12, 2),
+                GigStatus.ASSIGNED, WHEN, "Ayesha Khan", "Bilal Ahmed");
+
+        assertArrayEquals(new Object[] {"Poster", "1,200", LocalDate.of(2026, 12, 2), "In progress", "Ayesha Khan",
+                "Bilal Ahmed"}, GigsMonitorTab.toCells(named));
+    }
+
+    @Test
     void applicationRowsShowBothStatuses() {
         ApplicationDto application = new ApplicationDto(20, 10, "Logo", GigStatus.ASSIGNED, 4, "Free", "Proposal",
                 ApplicationStatus.ACCEPTED, WHEN);
