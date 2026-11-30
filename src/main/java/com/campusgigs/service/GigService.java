@@ -48,7 +48,7 @@ public interface GigService {
      */
     GigDto getGig(long userId, long gigId);
 
-    /** The client's own gigs, newest first. */
+    /** The client's own gigs, newest first, with the hired freelancer's name. */
     List<GigDto> listClientGigs(long clientId);
 
     /** The gigs the freelancer was hired for, newest first. */
