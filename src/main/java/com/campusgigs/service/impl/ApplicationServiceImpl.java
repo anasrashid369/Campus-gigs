@@ -184,9 +184,9 @@ public class ApplicationServiceImpl implements ApplicationService {
                 application.submittedAt());
     }
 
-    /** Announces the event of a change that has been committed and returns the change's result. */
+    /** Announces the event once the change is committed and returns the change's result. */
     private ApplicationDto publish(Outcome outcome) {
-        eventBus.publish(outcome.event());
+        transactions.afterCommit(() -> eventBus.publish(outcome.event()));
         return outcome.result();
     }
 }

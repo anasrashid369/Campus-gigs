@@ -13,10 +13,12 @@ import java.util.logging.Logger;
  * and delivers every published event to the listeners of that exact type.
  * <p>
  * Services use the shared instance, {@code EventBus.getInstance().publish(...)},
- * and call it only after their database transaction has committed. Tests create
+ * and call it only after their database transaction has committed
+ * ({@code TransactionManager.afterCommit}). Tests create
  * their own bus with the public constructor so they do not share listeners.
  * <p>
- * Safe to use from several threads, because services run inside SwingWorkers.
+ * Safe to use from several threads, because screens call services on background threads
+ * (BasePanel.runInBackground).
  * A listener that throws is logged and skipped: it never stops the other
  * listeners and never reaches the publisher.
  */

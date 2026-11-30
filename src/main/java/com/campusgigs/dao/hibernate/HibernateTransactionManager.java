@@ -7,6 +7,9 @@ import org.hibernate.SessionFactory;
 import org.hibernate.StatelessSession;
 import org.hibernate.Transaction;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
@@ -20,6 +23,9 @@ import java.util.function.Supplier;
 public class HibernateTransactionManager implements TransactionManager {
 
     private static final ThreadLocal<StatelessSession> CURRENT = new ThreadLocal<>();
+
+    /** Actions waiting for the running transaction to commit; null when none is running. */
+    private static final ThreadLocal<List<Runnable>> AFTER_COMMIT = new ThreadLocal<>();
 
     private final SessionFactory sessionFactory;
 
@@ -37,13 +43,16 @@ public class HibernateTransactionManager implements TransactionManager {
         if (CURRENT.get() != null) {
             return work.get();
         }
+        T result;
+        List<Runnable> committed;
         try (StatelessSession session = sessionFactory.openStatelessSession()) {
             Transaction transaction = begin(session);
             CURRENT.set(session);
+            AFTER_COMMIT.set(new ArrayList<>());
             try {
-                T result = work.get();
+                result = work.get();
                 transaction.commit();
-                return result;
+                committed = AFTER_COMMIT.get();
             } catch (RuntimeException e) {
                 rollbackQuietly(transaction, e);
                 if (e instanceof PersistenceException) {
@@ -52,7 +61,23 @@ public class HibernateTransactionManager implements TransactionManager {
                 throw e;
             } finally {
                 CURRENT.remove();
+                AFTER_COMMIT.remove();
             }
+        }
+        // Outside the finished transaction, so an action may start a new one of its own.
+        committed.forEach(Runnable::run);
+        return result;
+    }
+
+    /** Queued until the outermost transaction on this thread commits; dropped on a rollback. */
+    @Override
+    public void afterCommit(Runnable action) {
+        Objects.requireNonNull(action, "action");
+        List<Runnable> pending = AFTER_COMMIT.get();
+        if (pending == null) {
+            action.run();
+        } else {
+            pending.add(action);
         }
     }
 

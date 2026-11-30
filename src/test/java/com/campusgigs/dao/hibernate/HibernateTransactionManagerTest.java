@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -19,6 +20,9 @@ import org.hibernate.Transaction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
+
+import java.util.ArrayList;
+import java.util.List;
 
 class HibernateTransactionManagerTest {
 
@@ -63,6 +67,54 @@ class HibernateTransactionManagerTest {
 
         verify(session, times(1)).beginTransaction();
         verify(transaction, times(1)).commit();
+    }
+
+    @Test
+    void afterCommitActionsRunOnlyOnceTheTransactionHasCommitted() {
+        List<String> steps = new ArrayList<>();
+        doAnswer(invocation -> steps.add("commit")).when(transaction).commit();
+
+        manager.run(() -> {
+            manager.afterCommit(() -> steps.add("event"));
+            steps.add("work");
+        });
+
+        assertEquals(List.of("work", "commit", "event"), steps);
+    }
+
+    @Test
+    void afterCommitActionsWaitForTheOutermostTransaction() {
+        List<String> steps = new ArrayList<>();
+        doAnswer(invocation -> steps.add("commit")).when(transaction).commit();
+
+        manager.run(() -> {
+            manager.run(() -> manager.afterCommit(() -> steps.add("event")));
+            steps.add("outer work");
+        });
+
+        assertEquals(List.of("outer work", "commit", "event"), steps);
+    }
+
+    @Test
+    void afterCommitActionsAreDroppedWhenTheTransactionRollsBack() {
+        List<String> steps = new ArrayList<>();
+
+        assertThrows(IllegalStateException.class, () -> manager.run(() -> {
+            manager.afterCommit(() -> steps.add("event"));
+            throw new IllegalStateException("not enough tokens");
+        }));
+        manager.run(() -> { });
+
+        assertEquals(List.of(), steps);
+    }
+
+    @Test
+    void afterCommitRunsAtOnceWithoutATransaction() {
+        List<String> steps = new ArrayList<>();
+
+        manager.afterCommit(() -> steps.add("event"));
+
+        assertEquals(List.of("event"), steps);
     }
 
     @Test
