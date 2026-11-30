@@ -72,6 +72,19 @@ class MonitoringServiceImplTest {
     }
 
     @Test
+    void gigsCarryTheNamesOfTheClientAndTheHiredFreelancer() {
+        when(userDao.findAll()).thenReturn(List.of(user(1, Role.CLIENT, AccountStatus.ACTIVE),
+                user(2, Role.FREELANCER, AccountStatus.ACTIVE)));
+        when(gigDao.findAll(null)).thenReturn(List.of(new Gig(10, 1, 1, 2L, "Logo", "Description", 300,
+                LocalDate.of(2030, 1, 1), GigStatus.ASSIGNED, NOW)));
+
+        GigDto gig = service.listGigs(ADMIN, null).get(0);
+
+        assertEquals("User 1", gig.clientName());
+        assertEquals("User 2", gig.freelancerName());
+    }
+
+    @Test
     void listsApplicationsWithGigTitleAndFreelancerName() {
         when(applicationDao.findAll(null)).thenReturn(List.of(
                 new GigApplication(20, 10, 2, "I can do it", ApplicationStatus.PENDING, NOW)));

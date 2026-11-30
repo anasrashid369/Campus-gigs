@@ -1,6 +1,7 @@
 package com.campusgigs.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -357,6 +358,18 @@ class GigServiceImplTest {
         assertEquals(1, service.listFreelancerGigs(FREELANCER).size());
         assertThrows(ValidationException.class, () -> service.listClientGigs(FREELANCER));
         assertThrows(ValidationException.class, () -> service.listFreelancerGigs(CLIENT));
+    }
+
+    @Test
+    void theClientsListNamesTheHiredFreelancer() {
+        when(gigDao.findByClientId(CLIENT)).thenReturn(List.of(
+                gig(GigStatus.ASSIGNED, FREELANCER), gig(GigStatus.OPEN, null)));
+
+        List<GigDto> gigs = service.listClientGigs(CLIENT);
+
+        assertEquals("User " + FREELANCER, gigs.get(0).freelancerName());
+        assertEquals("User " + CLIENT, gigs.get(0).clientName());
+        assertNull(gigs.get(1).freelancerName());
     }
 
     @Test

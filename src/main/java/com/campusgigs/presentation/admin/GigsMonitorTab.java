@@ -5,6 +5,7 @@ import com.campusgigs.model.GigStatus;
 import com.campusgigs.presentation.common.BasePanel;
 import com.campusgigs.presentation.common.Choice;
 import com.campusgigs.presentation.common.StatusFormat;
+import com.campusgigs.presentation.common.TextFormat;
 import com.campusgigs.presentation.common.TokenFormat;
 import com.campusgigs.presentation.common.UiConstants;
 import com.campusgigs.service.MonitoringService;
@@ -18,8 +19,6 @@ import javafx.scene.layout.HBox;
 
 /** All gigs on the platform, filtered by status (F9). */
 class GigsMonitorTab extends BasePanel {
-
-    private static final String NO_VALUE = "-";
 
     private final MonitoringService monitoringService;
     private final ComboBox<Choice<GigStatus>> statusBox = new ComboBox<>();
@@ -52,8 +51,8 @@ class GigsMonitorTab extends BasePanel {
                 TokenFormat.tokens(gig.budget()),
                 gig.deadline(),
                 StatusFormat.gigStatus(gig.status()),
-                "#" + gig.clientId(),
-                gig.assignedFreelancerId() == null ? NO_VALUE : "#" + gig.assignedFreelancerId()
+                TextFormat.person(gig.clientName(), gig.clientId()),
+                TextFormat.person(gig.freelancerName(), gig.assignedFreelancerId())
         };
     }
 

@@ -16,7 +16,7 @@ import java.util.List;
  */
 public interface MonitoringService {
 
-    /** Lists all gigs, or those in one status, newest first. */
+    /** Lists all gigs, or those in one status, newest first, with the client's and freelancer's names. */
     List<GigDto> listGigs(long adminId, GigStatus statusOrNull);
 
     /** Lists all applications, or those in one status, newest first. */

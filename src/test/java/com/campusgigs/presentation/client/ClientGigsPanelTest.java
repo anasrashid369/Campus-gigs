@@ -1,6 +1,7 @@
 package com.campusgigs.presentation.client;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
@@ -55,6 +56,14 @@ class ClientGigsPanelTest {
     void showsTheStatusWordsAndTheHiredFreelancer() {
         assertArrayEquals(new Object[] {"Logo design", "1,500", LocalDate.of(2026, 12, 31), "In progress", "#4"},
                 ClientGigsPanel.toCells(gig(GigStatus.ASSIGNED, 4L)));
+    }
+
+    @Test
+    void showsTheHiredFreelancersNameWhenTheServiceSendsIt() {
+        GigDto named = new GigDto(10, 1, 7, 4L, "Logo design", "Description", 1500, LocalDate.of(2026, 12, 31),
+                GigStatus.ASSIGNED, LocalDateTime.now(), "Ayesha Khan", "Bilal Ahmed");
+
+        assertEquals("Bilal Ahmed", ClientGigsPanel.toCells(named)[4]);
     }
 
     @Test
