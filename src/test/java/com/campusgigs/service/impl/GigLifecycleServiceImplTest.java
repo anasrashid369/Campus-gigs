@@ -120,6 +120,88 @@ class GigLifecycleServiceImplTest {
     }
 
     @Test
+    void insideAnOuterTransactionTheHireEventWaitsForTheOuterCommit() {
+        gig(GigStatus.OPEN, null);
+        OuterTransactions transactions = new OuterTransactions();
+        GigLifecycleServiceImpl nested = serviceWith(transactions);
+
+        transactions.run(() -> {
+            nested.hire(CLIENT, GIG, FREELANCER);
+            assertEquals(List.of(), events, "published before the outer transaction committed");
+        });
+
+        assertEquals(List.of(new FreelancerHired(GIG, CLIENT, FREELANCER, BUDGET)), events);
+    }
+
+    @Test
+    void anOuterRollbackDropsTheHireEvent() {
+        gig(GigStatus.OPEN, null);
+        OuterTransactions transactions = new OuterTransactions();
+        GigLifecycleServiceImpl nested = serviceWith(transactions);
+
+        assertThrows(ValidationException.class, () -> transactions.run(() -> {
+            nested.hire(CLIENT, GIG, FREELANCER);
+            throw new ValidationException("A later step failed");
+        }));
+
+        assertEquals(List.of(), events);
+    }
+
+    private GigLifecycleServiceImpl serviceWith(TransactionManager transactions) {
+        EventBus bus = new EventBus();
+        bus.subscribe(FreelancerHired.class, events::add);
+        return new GigLifecycleServiceImpl(gigDao, disputeDao, userDao, escrow, settings,
+                new GigStateMachine(), transactions, bus);
+    }
+
+    /**
+     * Works like HibernateTransactionManager: a nested call joins the running transaction, and
+     * after-commit actions wait for the outermost one to finish, or are dropped if it fails.
+     */
+    private static final class OuterTransactions implements TransactionManager {
+        private boolean running;
+        private final List<Runnable> pending = new ArrayList<>();
+
+        @Override
+        public <T> T call(Supplier<T> work) {
+            if (running) {
+                return work.get();
+            }
+            running = true;
+            T result;
+            try {
+                result = work.get();
+            } catch (RuntimeException e) {
+                pending.clear();
+                throw e;
+            } finally {
+                running = false;
+            }
+            List<Runnable> committed = new ArrayList<>(pending);
+            pending.clear();
+            committed.forEach(Runnable::run);
+            return result;
+        }
+
+        @Override
+        public void run(Runnable work) {
+            call(() -> {
+                work.run();
+                return null;
+            });
+        }
+
+        @Override
+        public void afterCommit(Runnable action) {
+            if (running) {
+                pending.add(action);
+            } else {
+                action.run();
+            }
+        }
+    }
+
+    @Test
     void hireFailsWithoutChangesWhenTheClientCannotAfford() {
         gig(GigStatus.OPEN, null);
         when(escrow.holdInEscrow(CLIENT, GIG, BUDGET)).thenThrow(new ValidationException("Not enough tokens"));
