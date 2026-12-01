@@ -75,6 +75,9 @@ public abstract class BasePanel extends BorderPane {
     protected final void setCenteredContent(Region card) {
         card.setMaxWidth(Region.USE_PREF_SIZE);
         card.setMaxHeight(Region.USE_PREF_SIZE);
+        // Never squeeze the card: in a short window it scrolls instead. Without this, fitToHeight
+        // shrinks the only flexible child (for example the skills list) to a thin line.
+        card.setMinHeight(Region.USE_PREF_SIZE);
         StackPane holder = new StackPane(card);
         holder.getStyleClass().add("form-holder");
         ScrollPane scroll = new ScrollPane(holder);
