@@ -12,6 +12,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import javafx.application.Platform;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -46,6 +52,24 @@ class BasePanelTest {
         assertFalse(taskOnUiThread.get());
         assertTrue(callbackOnUiThread.get());
         assertEquals("loaded", result.get());
+    }
+
+    @Test
+    void aFormInAShortWindowScrollsInsteadOfSqueezingItsList() throws Exception {
+        double listHeight = FxTestSupport.onFxThread(() -> {
+            ListView<String> list = new ListView<>();
+            list.setPrefHeight(150);
+            VBox card = new VBox(10, new Label("Title"), new TextField(), new Label("Skills"), list,
+                    new Label("Message"), new Button("Post gig"));
+            TestPanel panel = new TestPanel();
+            panel.setCenteredContent(card);
+            Scene scene = new Scene(panel, 400, 200);
+            panel.applyCss();
+            panel.layout();
+            return list.getHeight();
+        });
+
+        assertEquals(150, listHeight, 0.5);
     }
 
     @Test
